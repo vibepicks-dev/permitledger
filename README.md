@@ -12,4 +12,4 @@ npm run dev          # Start local REST + MCP + landing server on :3000
 npm run actor:local  # Run Apify PPE Actor locally and write normalized permits to storage/datasets/default
 ```
 
-Repository: https://github.com/vibepicks-dev/permitledger · Live API: https://permitledger.vercel.app
+Repository: https://github.com/vibepicks-dev/permitledger · Live API: https://permitledger-lemon.vercel.app

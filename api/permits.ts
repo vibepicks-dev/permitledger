@@ -11,7 +11,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end(JSON.stringify(auth));
     return;
   }
-  const url = new URL(req.url ?? "/", "https://permitledger.vercel.app");
+  const url = new URL(req.url ?? "/", "https://permitledger-lemon.vercel.app");
   const split = (v: string | null) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : undefined);
   const query: SearchQuery = {
     metro: split(url.searchParams.get("metro")),

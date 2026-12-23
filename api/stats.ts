@@ -10,7 +10,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end(JSON.stringify(auth));
     return;
   }
-  const url = new URL(req.url ?? "/", "https://permitledger.vercel.app");
+  const url = new URL(req.url ?? "/", "https://permitledger-lemon.vercel.app");
   const metro = url.searchParams.get("metro");
   if (!metro) {
     res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });

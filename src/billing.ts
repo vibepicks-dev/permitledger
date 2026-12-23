@@ -30,8 +30,8 @@ for (const k of (process.env.PERMITLEDGER_API_KEYS ?? "").split(",").map((s) => 
 
 export function getCheckoutUrls() {
   return {
-    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK ?? "https://permitledger.vercel.app/#pricing",
-    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK ?? "https://permitledger.vercel.app/#pricing",
+    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK ?? "https://permitledger-lemon.vercel.app/#pricing",
+    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK ?? "https://permitledger-lemon.vercel.app/#pricing",
   };
 }
 

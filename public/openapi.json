@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://permitledger.vercel.app",
+      "url": "https://permitledger-lemon.vercel.app",
       "description": "Production API"
     }
   ],

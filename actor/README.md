@@ -25,4 +25,4 @@ Extract **live, normalized US municipal building permits** across **23 major US 
 
 Every record returns: `id`, `metro`, `city`, `state`, `zip`, `permit_number`, `status`, `issued_date`, `applied_date`, `category`, `raw_type`, `address`, `valuation_usd`, `contractor_name`, `contractor_license`, `owner_or_applicant`, `description`, `latitude`, `longitude`, `source_portal`, `source_url`.
 
-Source and docs: https://github.com/vibepicks-dev/permitledger · API & MCP: https://permitledger.vercel.app
+Source and docs: https://github.com/vibepicks-dev/permitledger · API & MCP: https://permitledger-lemon.vercel.app

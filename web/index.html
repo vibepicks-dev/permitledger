@@ -93,9 +93,9 @@
     <section id="quickstart">
       <h2>REST &amp; MCP Quickstart</h2>
       <p>Free tier: 50 calls/day per IP, no key needed. Paid calls use <code>Authorization: Bearer pl_…</code> or <code>X-RapidAPI-Proxy-Secret</code>.</p>
-      <pre>curl "https://permitledger.vercel.app/v1/permits?metro=austin,chicago&amp;category=solar,roofing&amp;min_valuation_usd=25000&amp;limit=10"</pre>
+      <pre>curl "https://permitledger-lemon.vercel.app/v1/permits?metro=austin,chicago&amp;category=solar,roofing&amp;min_valuation_usd=25000&amp;limit=10"</pre>
       <p class="muted">MCP JSON-RPC 2.0 endpoint (<code>POST /mcp</code>) exposes <code>search_permits</code>, <code>list_metros</code>, and <code>get_metro_stats</code>:</p>
-      <pre>curl -X POST https://permitledger.vercel.app/mcp \
+      <pre>curl -X POST https://permitledger-lemon.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_permits","arguments":{"metro":"boston","limit":5}}}'</pre>
     </section>
