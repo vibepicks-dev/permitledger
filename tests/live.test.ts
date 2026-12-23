@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import { fetchMetroPermits, searchPermits } from "../src/engine.js";
 import { METRO_CONNECTORS } from "../src/metros.js";
-import { createPermitPulseServer } from "../src/server.js";
+import { createPermitPulseServer } from "../src/local-server.js";
 
 describe("Live verification of all 23 US municipal permit portals", () => {
   it("fetches real 2026 normalized permits from every supported metro", async () => {

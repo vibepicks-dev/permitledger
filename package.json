@@ -9,7 +9,7 @@
     "test": "vitest run tests/unit.test.ts",
     "test:live": "vitest run tests/live.test.ts",
     "test:all": "vitest run",
-    "dev": "tsx src/server.ts",
+    "dev": "tsx src/local-server.ts",
     "actor:local": "tsx actor/src/main.ts"
   },
   "dependencies": {
