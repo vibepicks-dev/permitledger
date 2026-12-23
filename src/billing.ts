@@ -6,10 +6,7 @@ export interface AuthResult {
   tier: "rapidapi" | "paid" | "free";
   remaining?: number;
   error?: string;
-  checkoutUrls?: {
-    starter_79_mo: string;
-    growth_199_mo: string;
-  };
+  checkoutUrls?: ReturnType<typeof getCheckoutUrls>;
 }
 
 interface KeyRecord {
@@ -28,10 +25,21 @@ for (const k of (process.env.PERMITLEDGER_API_KEYS ?? "").split(",").map((s) => 
   apiKeys.set(k, { plan: "growth", monthlyLimit: 50_000, used: 0, createdAt: new Date().toISOString() });
 }
 
+export const RAPIDAPI_LISTING_URL = "https://rapidapi.com/permitledger/api/permitledger-us-building-permits2";
+export const APIFY_STORE_URL = "https://apify.com/permitledger/permitledger-us-building-permits";
+
+/**
+ * Upgrade links returned with 402 responses. When Stripe payment links are not
+ * configured, fall back to the live RapidAPI listing (API plans) and Apify
+ * Store (pay-per-event) instead of an in-page anchor.
+ */
 export function getCheckoutUrls() {
   return {
-    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK ?? "https://permitledger-lemon.vercel.app/#pricing",
-    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK ?? "https://permitledger-lemon.vercel.app/#pricing",
+    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK || RAPIDAPI_LISTING_URL,
+    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK || RAPIDAPI_LISTING_URL,
+    rapidapi: RAPIDAPI_LISTING_URL,
+    apify: APIFY_STORE_URL,
+    pricing: "https://permitledger-lemon.vercel.app/#pricing",
   };
 }
 
@@ -52,7 +60,16 @@ export function provisionApiKey(plan: "starter" | "growth", seed?: string): { ke
   return { key, record };
 }
 
-export function authorizeRequest(headers: Record<string, string | string[] | undefined>, clientIp = "unknown"): AuthResult {
+/**
+ * @param meter When false (e.g. MCP discovery/handshake probes), credentials are
+ * still validated but the free-tier per-IP daily quota and paid monthly counters
+ * are neither checked for exhaustion nor decremented.
+ */
+export function authorizeRequest(
+  headers: Record<string, string | string[] | undefined>,
+  clientIp = "unknown",
+  meter = true
+): AuthResult {
   const getHeader = (name: string): string | undefined => {
     const val = headers[name] ?? headers[name.toLowerCase()];
     return Array.isArray(val) ? val[0] : val;
@@ -79,7 +96,7 @@ export function authorizeRequest(headers: Record<string, string | string[] | und
         error: "Invalid PermitLedger API key.",
       };
     }
-    if (rec.used >= rec.monthlyLimit) {
+    if (meter && rec.used >= rec.monthlyLimit) {
       return {
         allowed: false,
         statusCode: 402,
@@ -89,13 +106,16 @@ export function authorizeRequest(headers: Record<string, string | string[] | und
         checkoutUrls: getCheckoutUrls(),
       };
     }
-    rec.used += 1;
+    if (meter) rec.used += 1;
     return { allowed: true, tier: "paid", remaining: rec.monthlyLimit - rec.used };
   }
 
   // 3. Free tier per-IP daily metering
   const dayKey = `${clientIp}:${new Date().toISOString().slice(0, 10)}`;
   const used = freeUsageByIpDay.get(dayKey) ?? 0;
+  if (!meter) {
+    return { allowed: true, tier: "free", remaining: Math.max(0, FREE_DAILY_LIMIT - used) };
+  }
   if (used >= FREE_DAILY_LIMIT) {
     return {
       allowed: false,

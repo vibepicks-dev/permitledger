@@ -17,6 +17,7 @@
   "include": [
     "src/**/*.ts",
     "api/**/*.ts",
+    "middleware.ts",
     "actor/src/**/*.ts",
     "tests/**/*.ts"
   ]

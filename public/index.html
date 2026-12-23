@@ -4,7 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PermitLedger — Normalized US Building Permits API &amp; MCP Server</title>
-  <meta name="description" content="Live normalized US municipal building permits across 23 major metros via REST API, MCP server, and Apify Pay-Per-Event Actor." />
+  <meta name="description" content="Live normalized US municipal building permits across 23 major metros via REST API, MCP server, and Apify Pay-Per-Event Actor. Free tier: 50 calls/day, no key required." />
+  <link rel="canonical" href="https://permitledger-lemon.vercel.app/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PermitLedger" />
+  <meta property="og:title" content="PermitLedger — Normalized US Building Permits API &amp; MCP Server" />
+  <meta property="og:description" content="One normalized JSON API, MCP server, and Apify Actor for live US municipal building permits across 23 major metros." />
+  <meta property="og:url" content="https://permitledger-lemon.vercel.app/" />
+  <meta property="og:image" content="https://permitledger-lemon.vercel.app/og-image.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="PermitLedger — Normalized US Building Permits API &amp; MCP Server" />
+  <meta name="twitter:description" content="One normalized JSON API, MCP server, and Apify Actor for live US municipal building permits across 23 major metros." />
+  <meta name="twitter:image" content="https://permitledger-lemon.vercel.app/og-image.svg" />
   <style>
     :root {
       --primary: #0B4F3F;
@@ -47,6 +61,11 @@
       color: var(--primary);
       border: 1px solid var(--primary);
     }
+    .btn-sm { padding: 8px 12px; font-size: 13px; margin-top: 6px; }
+    .card { display: flex; flex-direction: column; }
+    .card .btn { align-self: flex-start; margin-top: auto; }
+    .channels { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; font-size: 14px; }
+    .channels a { color: var(--primary); font-weight: 600; }
     pre {
       background: #16191D;
       color: #F6F5F1;
@@ -78,6 +97,9 @@
       <a href="/openapi.json">openapi.json</a>
       <a href="/v1/metros">/v1/metros</a>
       <a href="#pricing">Pricing</a>
+      <a href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">RapidAPI</a>
+      <a href="https://apify.com/permitledger/permitledger-us-building-permits" rel="noopener">Apify Store</a>
+      <a href="https://github.com/vibepicks-dev/permitledger" rel="noopener">GitHub</a>
       <a href="#metros">23 Metros</a>
     </div>
 
@@ -85,8 +107,10 @@
       <h1>PermitLedger</h1>
       <p><strong>One normalized JSON API, MCP server, and Apify Actor for live US municipal building permits.</strong> Query 23 major US metros from official open-data portals — classified by trade (solar, roofing, HVAC, ADU, commercial, remodel, new construction) with valuation and contractor fields.</p>
       <div class="btn-row">
-        <a class="btn" href="#quickstart">API &amp; MCP Quickstart</a>
-        <a class="btn btn-secondary" href="#pricing">View Pricing ($79/mo)</a>
+        <a class="btn" href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">Get API Access on RapidAPI</a>
+        <a class="btn" href="https://apify.com/permitledger/permitledger-us-building-permits" rel="noopener">Run on Apify Store (Pay-Per-Event)</a>
+        <a class="btn btn-secondary" href="#quickstart">Free API &amp; MCP Quickstart</a>
+        <a class="btn btn-secondary" href="https://github.com/vibepicks-dev/permitledger" rel="noopener">View on GitHub</a>
       </div>
     </header>
 
@@ -125,21 +149,31 @@
       <h2>Pricing</h2>
       <div class="grid">
         <div class="card">
+          <strong>Free Tier</strong>
+          <div class="price">$0</div>
+          <p class="muted">50 API &amp; MCP calls/day per IP, no key or signup required. MCP discovery (initialize, tools/list) is free and unmetered.</p>
+          <a class="btn btn-secondary btn-sm" href="#quickstart">Try the free curl / MCP quickstart</a>
+        </div>
+        <div class="card">
           <strong>Apify Pay-Per-Event</strong>
           <div class="price">$0.03 / permit</div>
           <p class="muted">$0.01 run start. No monthly commitment. Instant MCP via <code>mcp.apify.com</code>.</p>
+          <a class="btn btn-sm" href="https://apify.com/permitledger/permitledger-us-building-permits" rel="noopener">Run on Apify Store</a>
         </div>
         <div class="card">
           <strong>Starter API</strong>
           <div class="price">$79 / mo</div>
           <p class="muted">10,000 API &amp; MCP calls/month across all 23 metros + daily webhook alerts.</p>
+          <a class="btn btn-sm" href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">Subscribe on RapidAPI</a>
         </div>
         <div class="card">
           <strong>Growth API</strong>
           <div class="price">$199 / mo</div>
           <p class="muted">50,000 API &amp; MCP calls/month + real-time valuation &amp; trade webhook filters.</p>
+          <a class="btn btn-sm" href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">Subscribe on RapidAPI</a>
         </div>
       </div>
+      <p class="channels">Also available: <a href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">PermitLedger on RapidAPI Hub</a> · <a href="https://apify.com/permitledger/permitledger-us-building-permits" rel="noopener">PermitLedger on Apify Store</a> · <a href="https://github.com/vibepicks-dev/permitledger" rel="noopener">Source &amp; MCP setup on GitHub</a></p>
     </section>
 
     <section id="metros">
@@ -177,7 +211,11 @@
     </section>
 
     <footer>
-      PermitLedger · Official municipal open-data building permit aggregation · Brand-only API &amp; MCP service.
+      PermitLedger · Official municipal open-data building permit aggregation · Brand-only API &amp; MCP service.<br />
+      <a href="https://rapidapi.com/permitledger/api/permitledger-us-building-permits2" rel="noopener">RapidAPI</a> ·
+      <a href="https://apify.com/permitledger/permitledger-us-building-permits" rel="noopener">Apify Store</a> ·
+      <a href="https://github.com/vibepicks-dev/permitledger" rel="noopener">GitHub</a> ·
+      <a href="/llms.txt">llms.txt</a> · <a href="/openapi.json">OpenAPI</a>
     </footer>
   </main>
 </body>

@@ -1,6 +1,16 @@
 # PermitLedger
 > Normalized US municipal building permits & active-project lead API, MCP server, and Apify Pay-Per-Event Actor across 23 live US metros.
 
+## Get Access
+- RapidAPI Hub (API plans, subscribe & get a key): https://rapidapi.com/permitledger/api/permitledger-us-building-permits2
+- Apify Store (Pay-Per-Event runs, $0.01 run start + $0.03 per permit record): https://apify.com/permitledger/permitledger-us-building-permits
+- GitHub (source, MCP client setup, self-hosting): https://github.com/vibepicks-dev/permitledger
+- Landing page & pricing: https://permitledger-lemon.vercel.app/
+- OpenAPI 3 spec: https://permitledger-lemon.vercel.app/openapi.json
+
+## Base URL
+https://permitledger-lemon.vercel.app
+
 ## Endpoints
 - GET /v1/permits?metro=austin,chicago&category=solar,roofing&min_valuation_usd=50000&since_date=2026-12-01&limit=25
 - GET /v1/metros
@@ -9,10 +19,31 @@
 - GET /openapi.json
 - GET /health
 
+## REST API Usage
+- Free tier: call any endpoint directly with curl or fetch; 50 calls/day per IP, no key required.
+  curl "https://permitledger-lemon.vercel.app/v1/permits?metro=austin&category=solar&limit=10"
+- Paid direct calls: send header "Authorization: Bearer pl_..." or "X-API-Key: pl_...".
+- RapidAPI subscribers: requests arrive through the RapidAPI proxy (X-RapidAPI-Proxy-Secret) and are billed by RapidAPI plan.
+- Categories: solar, roofing, hvac, electrical, plumbing, adu, demolition, new_construction, commercial, remodel, other.
+- Every record is normalized: id, metro, city, state, zip, permit_number, status, issued_date, category, raw_type, address, valuation_usd, contractor_name, description, source_portal.
+- Quota exhausted responses return HTTP 402 with checkoutUrls pointing to RapidAPI and Apify Store.
+
+## MCP Server Usage
+- Transport: Streamable HTTP, JSON-RPC 2.0 over POST https://permitledger-lemon.vercel.app/mcp (Content-Type: application/json).
+- Handshake: "initialize" -> "notifications/initialized" -> "tools/list". These discovery calls are free and do NOT count against the free-tier quota.
+- Tools (via "tools/call"; each tools/call counts as one free-tier call):
+  - search_permits: filters metro, state, category, min_valuation_usd, since_date, keyword, limit (1-500).
+  - list_metros: optional state filter; returns all 23 supported metro IDs.
+  - get_metro_stats: required metro; permit volume, newest issued date, valuation totals, category breakdown.
+- Example:
+  curl -X POST https://permitledger-lemon.vercel.app/mcp -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_permits","arguments":{"metro":"boston","limit":5}}}'
+- Client config example: {"mcpServers":{"permitledger":{"url":"https://permitledger-lemon.vercel.app/mcp"}}}
+- Paid MCP calls may include "Authorization: Bearer pl_...".
+
 ## Authentication & Pricing
 - Free tier: 50 calls/day per IP, no key required.
-- Apify Store Pay-Per-Event: $0.01 run start + $0.03 per normalized permit record (auto-MCP via mcp.apify.com).
-- RapidAPI: Supported via X-RapidAPI-Proxy-Secret.
+- Apify Store Pay-Per-Event: $0.01 run start + $0.03 per normalized permit record (auto-MCP via mcp.apify.com). https://apify.com/permitledger/permitledger-us-building-permits
+- RapidAPI: BASIC $0/mo (50 req/mo), PRO $79/mo (5,000 req/mo), ULTRA $199/mo (25,000 req/mo). https://rapidapi.com/permitledger/api/permitledger-us-building-permits2
 - Direct API: Starter $79/mo (10,000 calls/mo + daily webhook), Growth $199/mo (50,000 calls/mo + real-time filters).
 
 ## Supported Metros (23)

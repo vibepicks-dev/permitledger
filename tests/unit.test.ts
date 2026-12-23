@@ -135,3 +135,41 @@ describe("MCP protocol & metro registry", () => {
     expect(parsed.count).toBe(4);
   });
 });
+
+describe("v1.1: MCP probe classification, quota metering, checkout fallbacks", () => {
+  beforeEach(() => resetBillingStateForTests());
+
+  it("classifies discovery methods as unmetered probes and tools/call as billable", async () => {
+    const { classifyMcpBody } = await import("../src/observability.js");
+    for (const m of ["initialize", "notifications/initialized", "tools/list", "ping", "resources/list", "prompts/list"]) {
+      const c = classifyMcpBody({ jsonrpc: "2.0", id: 1, method: m });
+      expect(c.eventType).toBe("mcp_probe");
+      expect(c.billable).toBe(false);
+    }
+    const call = classifyMcpBody({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_metros" } });
+    expect(call.eventType).toBe("mcp_call");
+    expect(call.billable).toBe(true);
+    expect(call.tool).toBe("list_metros");
+    expect(classifyMcpBody([{ jsonrpc: "2.0", method: "tools/list" }, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "x" } }]).billable).toBe(true);
+  });
+
+  it("does not decrement the free tier when meter=false", () => {
+    for (let i = 0; i < 200; i++) {
+      const probe = authorizeRequest({}, "9.9.9.9", false);
+      expect(probe.allowed).toBe(true);
+      expect(probe.remaining).toBe(50);
+    }
+    const first = authorizeRequest({}, "9.9.9.9");
+    expect(first.remaining).toBe(49);
+  });
+
+  it("falls back to RapidAPI/Apify URLs when Stripe payment links are unset", async () => {
+    const { getCheckoutUrls } = await import("../src/billing.js");
+    delete process.env.STRIPE_STARTER_PAYMENT_LINK;
+    delete process.env.STRIPE_GROWTH_PAYMENT_LINK;
+    const u = getCheckoutUrls();
+    expect(u.starter_79_mo).toContain("rapidapi.com/permitledger/");
+    expect(u.growth_199_mo).toContain("rapidapi.com/permitledger/");
+    expect(u.apify).toContain("apify.com/permitledger/");
+  });
+});

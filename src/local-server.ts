@@ -4,6 +4,7 @@ import path from "node:path";
 import { authorizeRequest, provisionApiKey, verifyStripeSignature } from "./billing.js";
 import { getMetroStats, listMetros, searchPermits } from "./engine.js";
 import { handleMcpRequest, type JsonRpcRequest } from "./mcp.js";
+import { classifyMcpBody, logEvent } from "./observability.js";
 import type { PermitCategory, SearchQuery } from "./schema.js";
 
 function sendJson(res: http.ServerResponse, status: number, body: unknown) {
@@ -101,12 +102,26 @@ export function createPermitLedgerServer() {
     }
 
     if (url.pathname === "/mcp" && method === "POST") {
-      const auth = authorizeRequest(req.headers, req.socket.remoteAddress ?? "local");
+      const raw = await readBody(req);
+      let rpcReq: JsonRpcRequest | JsonRpcRequest[] | undefined;
+      let parseError = false;
+      try {
+        rpcReq = JSON.parse(raw) as JsonRpcRequest | JsonRpcRequest[];
+      } catch {
+        parseError = true;
+      }
+      const cls = parseError ? { eventType: "mcp_error" as const, billable: false } : classifyMcpBody(rpcReq);
+      const auth = authorizeRequest(req.headers, req.socket.remoteAddress ?? "local", cls.billable);
+      res.setHeader("X-PermitLedger-Quota-Counted", cls.billable && auth.allowed && auth.tier !== "rapidapi" ? "1" : "0");
+      if (auth.remaining !== undefined) res.setHeader("X-PermitLedger-Free-Remaining", String(auth.remaining));
+      logEvent(req, { route: "/mcp", status: !auth.allowed ? auth.statusCode ?? 402 : parseError ? 400 : 200, eventType: cls.eventType, tier: auth.tier, quotaCounted: cls.billable && auth.allowed });
       if (!auth.allowed) return sendJson(res, auth.statusCode ?? 402, auth);
       try {
-        const raw = await readBody(req);
-        const rpcReq = JSON.parse(raw) as JsonRpcRequest;
-        const rpcRes = await handleMcpRequest(rpcReq);
+        if (parseError) throw new Error("Parse error");
+        if (Array.isArray(rpcReq)) {
+          return sendJson(res, 200, await Promise.all(rpcReq.map((r) => handleMcpRequest(r))));
+        }
+        const rpcRes = await handleMcpRequest(rpcReq as JsonRpcRequest);
         return sendJson(res, 200, rpcRes);
       } catch (err) {
         return sendJson(res, 400, {
@@ -119,9 +134,12 @@ export function createPermitLedgerServer() {
 
     if (url.pathname === "/stripe/webhook" && method === "POST") {
       const raw = await readBody(req);
-      const secret = process.env.STRIPE_WEBHOOK_SECRET;
+      const secret = (process.env.STRIPE_WEBHOOK_SECRET ?? "").trim();
       const sig = String(req.headers["stripe-signature"] ?? "");
-      if (secret && !verifyStripeSignature(raw, sig, secret)) {
+      if (!secret) {
+        return sendJson(res, 503, { error: "Webhook verification not configured" });
+      }
+      if (!verifyStripeSignature(raw, sig, secret)) {
         return sendJson(res, 400, { error: "Invalid Stripe signature" });
       }
       const event = JSON.parse(raw) as { type?: string; data?: { object?: { id?: string; amount_total?: number } } };
@@ -133,6 +151,25 @@ export function createPermitLedgerServer() {
         return sendJson(res, 200, { received: true, plan, key_prefix: provisioned.key.slice(0, 12) + "..." });
       }
       return sendJson(res, 200, { received: true, ignored: event.type ?? "unknown" });
+    }
+
+    const staticFiles: Record<string, [string, string]> = {
+      "/robots.txt": ["robots.txt", "text/plain; charset=utf-8"],
+      "/sitemap.xml": ["sitemap.xml", "application/xml; charset=utf-8"],
+      "/favicon.svg": ["favicon.svg", "image/svg+xml"],
+      "/favicon.ico": ["favicon.ico", "image/svg+xml"],
+      "/og-image.svg": ["og-image.svg", "image/svg+xml"],
+    };
+    if (staticFiles[url.pathname]) {
+      const [name, type] = staticFiles[url.pathname];
+      for (const dir of ["public", "web"]) {
+        const fp = path.join(rootDir, dir, name);
+        if (fs.existsSync(fp)) {
+          res.writeHead(200, { "Content-Type": type });
+          res.end(fs.readFileSync(fp));
+          return;
+        }
+      }
     }
 
     if (url.pathname === "/openapi.json") {

@@ -8,6 +8,11 @@
     { "source": "/health", "destination": "/api/health" },
     { "source": "/stripe/webhook", "destination": "/api/stripe-webhook" }
   ],
+  "headers": [
+    { "source": "/robots.txt", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] },
+    { "source": "/sitemap.xml", "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }] },
+    { "source": "/favicon.ico", "headers": [{ "key": "Content-Type", "value": "image/svg+xml" }] }
+  ],
   "functions": {
     "api/*.ts": { "maxDuration": 30 }
   }

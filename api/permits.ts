@@ -1,14 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { authorizeRequest } from "../src/billing.js";
+import { clientIp, logEvent } from "../src/observability.js";
 import { searchPermits } from "../src/engine.js";
 import type { PermitCategory, SearchQuery } from "../src/schema.js";
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  const ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "unknown").split(",")[0].trim();
+  const ip = clientIp(req);
   const auth = authorizeRequest(req.headers, ip);
   if (!auth.allowed) {
-    res.writeHead(auth.statusCode ?? 402, { "Content-Type": "application/json; charset=utf-8" });
+    const status = auth.statusCode ?? 402;
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify(auth));
+    logEvent(req, { route: "/v1/permits", status, eventType: "api_call", method: req.method, tier: auth.tier, quotaCounted: false });
     return;
   }
   const url = new URL(req.url ?? "/", "https://permitledger-lemon.vercel.app");
@@ -25,4 +28,5 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const result = await searchPermits(query);
   res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" });
   res.end(JSON.stringify(result));
+  logEvent(req, { route: "/v1/permits", status: 200, eventType: "api_call", method: req.method, tier: auth.tier, quotaCounted: auth.tier !== "rapidapi" });
 }
