@@ -1,8 +1,8 @@
-# PermitPulse — US Building Permits & Contractor Leads (23 Metros)
+# PermitLedger — US Building Permits & Contractor Leads (23 Metros)
 
 Extract **live, normalized US municipal building permits** across **23 major US metros** in one unified JSON schema — with deterministic trade classification (`solar`, `roofing`, `hvac`, `electrical`, `plumbing`, `commercial`, `remodel`, `new_construction`, `demolition`, `adu`), declared valuation filtering, contractor names/licenses, and zero scraping fragility.
 
-## Why PermitPulse?
+## Why PermitLedger?
 
 - **Official open-data sources only:** Powered directly by live municipal Socrata (SODA), CKAN, and Carto open-data portals — 100% legal public records with no proxy failures.
 - **23 Live US Metros:** New York City, Los Angeles, Chicago, Philadelphia, Dallas, San Antonio, Austin, Seattle, San Francisco, Boston, San Diego County, Mesa, New Orleans, Pittsburgh, Cincinnati, Buffalo, Montgomery County MD, Baton Rouge, Cambridge, Marin County, Norfolk, Collin County TX, and Corona.
@@ -24,3 +24,5 @@ Extract **live, normalized US municipal building permits** across **23 major US 
 ## Output Fields
 
 Every record returns: `id`, `metro`, `city`, `state`, `zip`, `permit_number`, `status`, `issued_date`, `applied_date`, `category`, `raw_type`, `address`, `valuation_usd`, `contractor_name`, `contractor_license`, `owner_or_applicant`, `description`, `latitude`, `longitude`, `source_portal`, `source_url`.
+
+Source and docs: https://github.com/vibepicks-dev/permitledger · API & MCP: https://permitledger.vercel.app

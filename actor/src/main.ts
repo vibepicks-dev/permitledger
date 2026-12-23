@@ -1,6 +1,6 @@
 import { Actor } from "apify";
-import { searchPermits } from "../../src/engine.js";
-import type { PermitCategory } from "../../src/schema.js";
+import { searchPermits } from "./core/engine.js";
+import type { PermitCategory } from "./core/schema.js";
 
 interface ActorInput {
   metros?: string[];

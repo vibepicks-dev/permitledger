@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PermitPulse — Normalized US Building Permits API &amp; MCP Server</title>
+  <title>PermitLedger — Normalized US Building Permits API &amp; MCP Server</title>
   <meta name="description" content="Live normalized US municipal building permits across 23 major metros via REST API, MCP server, and Apify Pay-Per-Event Actor." />
   <style>
     :root {
@@ -82,7 +82,7 @@
     </div>
 
     <header>
-      <h1>PermitPulse</h1>
+      <h1>PermitLedger</h1>
       <p><strong>One normalized JSON API, MCP server, and Apify Actor for live US municipal building permits.</strong> Query 23 major US metros from official open-data portals — classified by trade (solar, roofing, HVAC, ADU, commercial, remodel, new construction) with valuation and contractor fields.</p>
       <div class="btn-row">
         <a class="btn" href="#quickstart">API &amp; MCP Quickstart</a>
@@ -92,10 +92,10 @@
 
     <section id="quickstart">
       <h2>REST &amp; MCP Quickstart</h2>
-      <p>Free tier: 50 calls/day per IP, no key needed. Paid calls use <code>Authorization: Bearer pp_…</code> or <code>X-RapidAPI-Proxy-Secret</code>.</p>
-      <pre>curl "https://permitpulse.dev/v1/permits?metro=austin,chicago&amp;category=solar,roofing&amp;min_valuation_usd=25000&amp;limit=10"</pre>
+      <p>Free tier: 50 calls/day per IP, no key needed. Paid calls use <code>Authorization: Bearer pl_…</code> or <code>X-RapidAPI-Proxy-Secret</code>.</p>
+      <pre>curl "https://permitledger.vercel.app/v1/permits?metro=austin,chicago&amp;category=solar,roofing&amp;min_valuation_usd=25000&amp;limit=10"</pre>
       <p class="muted">MCP JSON-RPC 2.0 endpoint (<code>POST /mcp</code>) exposes <code>search_permits</code>, <code>list_metros</code>, and <code>get_metro_stats</code>:</p>
-      <pre>curl -X POST https://permitpulse.dev/mcp \
+      <pre>curl -X POST https://permitledger.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_permits","arguments":{"metro":"boston","limit":5}}}'</pre>
     </section>
@@ -177,7 +177,7 @@
     </section>
 
     <footer>
-      PermitPulse · Official municipal open-data building permit aggregation · Brand-only API &amp; MCP service.
+      PermitLedger · Official municipal open-data building permit aggregation · Brand-only API &amp; MCP service.
     </footer>
   </main>
 </body>

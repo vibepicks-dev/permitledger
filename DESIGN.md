@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: PermitPulse
+name: PermitLedger
 description: "Normalized US municipal building permits & active-project lead API, MCP server, and Apify Actor. Machine-readable endpoints, llms.txt, and OpenAPI docs come first."
 colors:
   primary: "#0B4F3F"
@@ -45,8 +45,8 @@ components:
     borderRadius: "{rounded.md}"
 ---
 
-# PermitPulse Design Notes
+# PermitLedger Design Notes
 
-- **Brand-only identity:** PermitPulse (no personal names or parent-company mentions on public surfaces).
+- **Brand-only identity:** PermitLedger (no personal names or parent-company mentions on public surfaces).
 - **Agent-first hierarchy:** `/llms.txt`, `/openapi.json`, `/mcp`, and `/v1/permits` are linked above the fold alongside working `curl` and MCP snippets.
 - **High-contrast light palette:** Deep forest green (`#0B4F3F`) primary on warm stone (`#F6F5F1`) surface with dark slate (`#16191D`) ink (WCAG AA > 7:1).

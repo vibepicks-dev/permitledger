@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import { fetchMetroPermits, searchPermits } from "../src/engine.js";
 import { METRO_CONNECTORS } from "../src/metros.js";
-import { createPermitPulseServer } from "../src/local-server.js";
+import { createPermitLedgerServer } from "../src/local-server.js";
 
 describe("Live verification of all 23 US municipal permit portals", () => {
   it("fetches real 2026 normalized permits from every supported metro", async () => {
@@ -37,7 +37,7 @@ describe("Live verification of all 23 US municipal permit portals", () => {
   }, 60_000);
 
   it("serves live REST API & MCP JSON-RPC requests locally", async () => {
-    const server = createPermitPulseServer();
+    const server = createPermitLedgerServer();
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const port = (server.address() as AddressInfo).port;
     const base = `http://127.0.0.1:${port}`;

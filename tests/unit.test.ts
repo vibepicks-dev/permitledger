@@ -17,7 +17,7 @@ import { handleMcpRequest } from "../src/mcp.js";
 import { listMetros } from "../src/engine.js";
 import type { NormalizedPermit } from "../src/schema.js";
 
-describe("PermitPulse trade classifier", () => {
+describe("PermitLedger trade classifier", () => {
   it("classifies all core trade categories deterministically", () => {
     expect(classifyPermit("Building", "Install 12kW rooftop solar PV array")).toBe("solar");
     expect(classifyPermit("Reroof", "Tear off and replace asphalt shingle roof")).toBe("roofing");
@@ -88,12 +88,12 @@ describe("Billing, RapidAPI & Stripe webhook auth", () => {
 
   it("provisions Bearer keys and validates RapidAPI secret", () => {
     const { key } = provisionApiKey("starter", "cs_test_123");
-    expect(key.startsWith("pp_live_s_")).toBe(true);
+    expect(key.startsWith("pl_live_s_")).toBe(true);
     const ok = authorizeRequest({ authorization: `Bearer ${key}` }, "1.2.3.4");
     expect(ok.allowed).toBe(true);
     expect(ok.tier).toBe("paid");
 
-    const bad = authorizeRequest({ authorization: "Bearer pp_invalid" }, "1.2.3.4");
+    const bad = authorizeRequest({ authorization: "Bearer pl_invalid" }, "1.2.3.4");
     expect(bad.allowed).toBe(false);
     expect(bad.statusCode).toBe(401);
 
@@ -118,7 +118,7 @@ describe("MCP protocol & metro registry", () => {
   it("lists all 23 metros and responds to initialize + tools/list + list_metros", async () => {
     expect(listMetros()).toHaveLength(23);
     const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize" });
-    expect((init.result as { serverInfo: { name: string } }).serverInfo.name).toBe("permitpulse-mcp");
+    expect((init.result as { serverInfo: { name: string } }).serverInfo.name).toBe("permitledger-mcp");
 
     const tools = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
     const toolNames = ((tools.result as { tools: { name: string }[] }).tools).map((t) => t.name);

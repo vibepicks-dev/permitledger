@@ -28,7 +28,7 @@ async function fetchJsonWithRetry(url: string, timeoutMs = DEFAULT_TIMEOUT_MS, r
         method: "GET",
         headers: {
           Accept: "application/json",
-          "User-Agent": "PermitPulse/1.0 (+https://permitpulse.dev)",
+          "User-Agent": "PermitLedger/1.0 (+https://permitledger.vercel.app)",
         },
         signal: controller.signal,
       });

@@ -1,5 +1,5 @@
 {
-  "title": "PermitPulse US Building Permits Input",
+  "title": "PermitLedger US Building Permits Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {

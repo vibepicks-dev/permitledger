@@ -62,7 +62,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "list_metros",
-    description: "List all 23 live-verified US municipal open-data building permit metros supported by PermitPulse.",
+    description: "List all 23 live-verified US municipal open-data building permit metros supported by PermitLedger.",
     inputSchema: {
       type: "object",
       properties: {
@@ -97,7 +97,7 @@ export async function handleMcpRequest(req: JsonRpcRequest): Promise<JsonRpcResp
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "permitpulse-mcp", version: "1.0.0" },
+        serverInfo: { name: "permitledger-mcp", version: "1.0.0" },
       },
     };
   }

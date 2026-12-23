@@ -1,6 +1,6 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "PermitPulse Output",
+  "title": "PermitLedger Output",
   "properties": {
     "permits": {
       "type": "string",

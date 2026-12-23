@@ -37,7 +37,7 @@ function parseQueryParams(url: URL): SearchQuery {
   };
 }
 
-export function createPermitPulseServer() {
+export function createPermitLedgerServer() {
   const rootDir = process.cwd();
   return http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
@@ -56,7 +56,7 @@ export function createPermitPulseServer() {
     if (url.pathname === "/health") {
       return sendJson(res, 200, {
         status: "ok",
-        service: "permitpulse",
+        service: "permitledger",
         metros_supported: listMetros().length,
         timestamp: new Date().toISOString(),
       });
@@ -168,8 +168,8 @@ export function createPermitPulseServer() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT ?? 3000);
-  const server = createPermitPulseServer();
+  const server = createPermitLedgerServer();
   server.listen(port, () => {
-    console.log(`PermitPulse server listening on http://localhost:${port}`);
+    console.log(`PermitLedger server listening on http://localhost:${port}`);
   });
 }

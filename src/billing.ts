@@ -19,19 +19,19 @@ interface KeyRecord {
   createdAt: string;
 }
 
-const FREE_DAILY_LIMIT = Number(process.env.PERMITPULSE_FREE_DAILY_LIMIT ?? 50);
+const FREE_DAILY_LIMIT = Number(process.env.PERMITLEDGER_FREE_DAILY_LIMIT ?? 50);
 const freeUsageByIpDay = new Map<string, number>();
 const apiKeys = new Map<string, KeyRecord>();
 
 // Optional pre-provisioned API keys via env (comma-separated)
-for (const k of (process.env.PERMITPULSE_API_KEYS ?? "").split(",").map((s) => s.trim()).filter(Boolean)) {
+for (const k of (process.env.PERMITLEDGER_API_KEYS ?? "").split(",").map((s) => s.trim()).filter(Boolean)) {
   apiKeys.set(k, { plan: "growth", monthlyLimit: 50_000, used: 0, createdAt: new Date().toISOString() });
 }
 
 export function getCheckoutUrls() {
   return {
-    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK ?? "https://permitpulse.dev/#pricing",
-    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK ?? "https://permitpulse.dev/#pricing",
+    starter_79_mo: process.env.STRIPE_STARTER_PAYMENT_LINK ?? "https://permitledger.vercel.app/#pricing",
+    growth_199_mo: process.env.STRIPE_GROWTH_PAYMENT_LINK ?? "https://permitledger.vercel.app/#pricing",
   };
 }
 
@@ -39,7 +39,7 @@ export function provisionApiKey(plan: "starter" | "growth", seed?: string): { ke
   const token = seed
     ? crypto.createHash("sha256").update(seed).digest("hex").slice(0, 32)
     : crypto.randomBytes(16).toString("hex");
-  const key = `pp_${plan === "growth" ? "live_g_" : "live_s_"}${token}`;
+  const key = `pl_${plan === "growth" ? "live_g_" : "live_s_"}${token}`;
   const existing = apiKeys.get(key);
   if (existing) return { key, record: existing };
   const record: KeyRecord = {
@@ -76,7 +76,7 @@ export function authorizeRequest(headers: Record<string, string | string[] | und
         allowed: false,
         statusCode: 401,
         tier: "paid",
-        error: "Invalid PermitPulse API key.",
+        error: "Invalid PermitLedger API key.",
       };
     }
     if (rec.used >= rec.monthlyLimit) {
@@ -85,7 +85,7 @@ export function authorizeRequest(headers: Record<string, string | string[] | und
         statusCode: 402,
         tier: "paid",
         remaining: 0,
-        error: "Monthly PermitPulse quota reached. Upgrade your plan to continue.",
+        error: "Monthly PermitLedger quota reached. Upgrade your plan to continue.",
         checkoutUrls: getCheckoutUrls(),
       };
     }
@@ -102,7 +102,7 @@ export function authorizeRequest(headers: Record<string, string | string[] | und
       statusCode: 402,
       tier: "free",
       remaining: 0,
-      error: `Free daily limit (${FREE_DAILY_LIMIT} calls/day) reached. Subscribe to PermitPulse Starter ($79/mo) or Growth ($199/mo).`,
+      error: `Free daily limit (${FREE_DAILY_LIMIT} calls/day) reached. Subscribe to PermitLedger Starter ($79/mo) or Growth ($199/mo).`,
       checkoutUrls: getCheckoutUrls(),
     };
   }

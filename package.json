@@ -1,5 +1,5 @@
 {
-  "name": "permitpulse",
+  "name": "permitledger",
   "version": "1.0.0",
   "description": "Normalized US Municipal Building Permits & Active-Project Lead API, MCP Server, and Apify Pay-Per-Event Actor",
   "type": "module",
@@ -10,7 +10,8 @@
     "test:live": "vitest run tests/live.test.ts",
     "test:all": "vitest run",
     "dev": "tsx src/local-server.ts",
-    "actor:local": "tsx actor/src/main.ts"
+    "actor:local": "tsx actor/src/main.ts",
+    "actor:sync": "bash scripts-sync-actor-core.sh"
   },
   "dependencies": {
     "apify": "^3.4.0"

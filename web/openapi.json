@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PermitPulse US Building Permits API",
+    "title": "PermitLedger US Building Permits API",
     "version": "1.0.0",
     "description": "Normalized US municipal building permits & active-project lead feed across 23 live US metros. Filter by metro, state, trade category, valuation, date, or keyword."
   },
   "servers": [
     {
-      "url": "https://permitpulse.dev",
+      "url": "https://permitledger.vercel.app",
       "description": "Production API"
     }
   ],

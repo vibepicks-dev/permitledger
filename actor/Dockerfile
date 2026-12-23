@@ -1,5 +1,5 @@
 FROM apify/actor-node:22
 COPY package*.json ./
-RUN npm --quiet set progress=false && npm install --omit=dev
+RUN npm --quiet set progress=false && npm install --include=dev
 COPY . ./
-CMD ["npx", "tsx", "actor/src/main.ts"]
+CMD ["npx", "tsx", "src/main.ts"]

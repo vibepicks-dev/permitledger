@@ -1,7 +1,7 @@
 {
   "actor-start": {
     "eventTitle": "Actor Start",
-    "eventDescription": "Flat startup fee per run of the PermitPulse Actor.",
+    "eventDescription": "Flat startup fee per run of the PermitLedger Actor.",
     "eventPriceUsd": 0.01
   },
   "permit-record": {
