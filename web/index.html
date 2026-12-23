@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PermitPulse — Normalized US Building Permits API &amp; MCP Server</title>
+  <meta name="description" content="Live normalized US municipal building permits across 23 major metros via REST API, MCP server, and Apify Pay-Per-Event Actor." />
+  <style>
+    :root {
+      --primary: #0B4F3F;
+      --ink: #16191D;
+      --surface: #F6F5F1;
+      --on-primary: #FFFFFF;
+      --outline: #5F666E;
+      --card: #FFFFFF;
+      --border: #DDDAD2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 820px; margin: 0 auto; padding: 40px 20px 72px; }
+    header { margin-bottom: 36px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+    h2 { font-size: 22px; margin: 36px 0 12px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    .muted { color: var(--outline); font-size: 14px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; font-size: 14px; }
+    .nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 10px 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    pre {
+      background: #16191D;
+      color: #F6F5F1;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+    }
+    .price { font-size: 24px; font-weight: 700; color: var(--primary); margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; background: #EFECE5; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--outline); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="nav">
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/openapi.json">openapi.json</a>
+      <a href="/v1/metros">/v1/metros</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#metros">23 Metros</a>
+    </div>
+
+    <header>
+      <h1>PermitPulse</h1>
+      <p><strong>One normalized JSON API, MCP server, and Apify Actor for live US municipal building permits.</strong> Query 23 major US metros from official open-data portals — classified by trade (solar, roofing, HVAC, ADU, commercial, remodel, new construction) with valuation and contractor fields.</p>
+      <div class="btn-row">
+        <a class="btn" href="#quickstart">API &amp; MCP Quickstart</a>
+        <a class="btn btn-secondary" href="#pricing">View Pricing ($79/mo)</a>
+      </div>
+    </header>
+
+    <section id="quickstart">
+      <h2>REST &amp; MCP Quickstart</h2>
+      <p>Free tier: 50 calls/day per IP, no key needed. Paid calls use <code>Authorization: Bearer pp_…</code> or <code>X-RapidAPI-Proxy-Secret</code>.</p>
+      <pre>curl "https://permitpulse.dev/v1/permits?metro=austin,chicago&amp;category=solar,roofing&amp;min_valuation_usd=25000&amp;limit=10"</pre>
+      <p class="muted">MCP JSON-RPC 2.0 endpoint (<code>POST /mcp</code>) exposes <code>search_permits</code>, <code>list_metros</code>, and <code>get_metro_stats</code>:</p>
+      <pre>curl -X POST https://permitpulse.dev/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_permits","arguments":{"metro":"boston","limit":5}}}'</pre>
+    </section>
+
+    <section id="sample">
+      <h2>Normalized Permit Schema</h2>
+      <pre>{
+  "id": "chicago:101092481",
+  "metro": "chicago",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60614",
+  "permit_number": "101092481",
+  "status": "ACTIVE",
+  "issued_date": "2026-12-21",
+  "category": "commercial",
+  "raw_type": "PERMIT - RENOVATION/ALTERATION",
+  "address": "1420 N CLARK ST",
+  "valuation_usd": 185000,
+  "contractor_name": "MIDWEST BUILDERS LLC",
+  "description": "INTERIOR COMMERCIAL TENANT BUILDOUT",
+  "source_portal": "Chicago Data Portal (Building Permits)"
+}</pre>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <div class="grid">
+        <div class="card">
+          <strong>Apify Pay-Per-Event</strong>
+          <div class="price">$0.03 / permit</div>
+          <p class="muted">$0.01 run start. No monthly commitment. Instant MCP via <code>mcp.apify.com</code>.</p>
+        </div>
+        <div class="card">
+          <strong>Starter API</strong>
+          <div class="price">$79 / mo</div>
+          <p class="muted">10,000 API &amp; MCP calls/month across all 23 metros + daily webhook alerts.</p>
+        </div>
+        <div class="card">
+          <strong>Growth API</strong>
+          <div class="price">$199 / mo</div>
+          <p class="muted">50,000 API &amp; MCP calls/month + real-time valuation &amp; trade webhook filters.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="metros">
+      <h2>23 Live-Verified US Metros (Official Open-Data Portals)</h2>
+      <table>
+        <thead>
+          <tr><th>Metro</th><th>State</th><th>ID</th><th>Engine</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>New York City</td><td>NY</td><td><code>nyc</code></td><td>Socrata</td></tr>
+          <tr><td>Los Angeles</td><td>CA</td><td><code>los-angeles</code></td><td>Socrata</td></tr>
+          <tr><td>Chicago</td><td>IL</td><td><code>chicago</code></td><td>Socrata</td></tr>
+          <tr><td>Philadelphia</td><td>PA</td><td><code>philadelphia</code></td><td>Carto SQL</td></tr>
+          <tr><td>Dallas</td><td>TX</td><td><code>dallas</code></td><td>Socrata</td></tr>
+          <tr><td>San Antonio</td><td>TX</td><td><code>san-antonio</code></td><td>CKAN SQL</td></tr>
+          <tr><td>Austin</td><td>TX</td><td><code>austin</code></td><td>Socrata</td></tr>
+          <tr><td>Seattle</td><td>WA</td><td><code>seattle</code></td><td>Socrata</td></tr>
+          <tr><td>San Francisco</td><td>CA</td><td><code>san-francisco</code></td><td>Socrata</td></tr>
+          <tr><td>Boston</td><td>MA</td><td><code>boston</code></td><td>CKAN</td></tr>
+          <tr><td>San Diego County</td><td>CA</td><td><code>san-diego-county</code></td><td>Socrata</td></tr>
+          <tr><td>Mesa</td><td>AZ</td><td><code>mesa</code></td><td>Socrata</td></tr>
+          <tr><td>New Orleans</td><td>LA</td><td><code>new-orleans</code></td><td>Socrata</td></tr>
+          <tr><td>Pittsburgh</td><td>PA</td><td><code>pittsburgh</code></td><td>CKAN</td></tr>
+          <tr><td>Cincinnati</td><td>OH</td><td><code>cincinnati</code></td><td>Socrata</td></tr>
+          <tr><td>Buffalo</td><td>NY</td><td><code>buffalo</code></td><td>Socrata</td></tr>
+          <tr><td>Montgomery County</td><td>MD</td><td><code>montgomery-county-md</code></td><td>Socrata</td></tr>
+          <tr><td>Baton Rouge</td><td>LA</td><td><code>baton-rouge</code></td><td>Socrata</td></tr>
+          <tr><td>Cambridge</td><td>MA</td><td><code>cambridge</code></td><td>Socrata</td></tr>
+          <tr><td>Marin County</td><td>CA</td><td><code>marin-county</code></td><td>Socrata</td></tr>
+          <tr><td>Norfolk</td><td>VA</td><td><code>norfolk</code></td><td>Socrata</td></tr>
+          <tr><td>Collin County</td><td>TX</td><td><code>collin-county-tx</code></td><td>Socrata</td></tr>
+          <tr><td>Corona</td><td>CA</td><td><code>corona</code></td><td>Socrata</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      PermitPulse · Official municipal open-data building permit aggregation · Brand-only API &amp; MCP service.
+    </footer>
+  </main>
+</body>
+</html>

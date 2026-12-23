@@ -1,0 +1,11 @@
+node_modules
+storage
+.env
+.env*
+.vercel
+dist
+build
+out
+.DS_Store
+*.log
+actor/node_modules

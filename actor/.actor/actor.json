@@ -1,0 +1,41 @@
+{
+  "actorSpecification": 1,
+  "name": "permitpulse-us-building-permits",
+  "title": "US Building Permits & Contractor Leads API (23 Metros)",
+  "description": "Extract live, normalized US municipal building permits (solar, roofing, HVAC, ADU, commercial, remodel, new construction) across 23 major metros from official open-data portals. Pay-per-event, MCP-ready JSON output.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Normalized US Building Permits",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "issued_date",
+              "metro",
+              "city",
+              "state",
+              "category",
+              "valuation_usd",
+              "address",
+              "contractor_name",
+              "description",
+              "permit_number"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

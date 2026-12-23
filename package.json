@@ -1,0 +1,24 @@
+{
+  "name": "permitpulse",
+  "version": "1.0.0",
+  "description": "Normalized US Municipal Building Permits & Active-Project Lead API, MCP Server, and Apify Pay-Per-Event Actor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit.test.ts",
+    "test:live": "vitest run tests/live.test.ts",
+    "test:all": "vitest run",
+    "dev": "tsx src/server.ts",
+    "actor:local": "tsx actor/src/main.ts"
+  },
+  "dependencies": {
+    "apify": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

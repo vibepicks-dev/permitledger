@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "PermitPulse Output",
+  "properties": {
+    "permits": {
+      "type": "string",
+      "title": "Normalized Building Permits Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

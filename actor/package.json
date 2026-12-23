@@ -1,0 +1,13 @@
+{
+  "name": "permitpulse-actor",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "apify": "^3.4.0",
+    "tsx": "^4.19.0"
+  }
+}

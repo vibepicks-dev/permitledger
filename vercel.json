@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/v1/permits", "destination": "/api/permits" },
+    { "source": "/v1/metros", "destination": "/api/metros" },
+    { "source": "/v1/stats", "destination": "/api/stats" },
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/stripe/webhook", "destination": "/api/stripe-webhook" }
+  ],
+  "functions": {
+    "api/*.ts": { "maxDuration": 30 }
+  }
+}

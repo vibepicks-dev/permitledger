@@ -1,0 +1,339 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PermitPulse US Building Permits API",
+    "version": "1.0.0",
+    "description": "Normalized US municipal building permits & active-project lead feed across 23 live US metros. Filter by metro, state, trade category, valuation, date, or keyword."
+  },
+  "servers": [
+    {
+      "url": "https://permitpulse.dev",
+      "description": "Production API"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    },
+    {
+      "RapidApiProxy": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "RapidApiProxy": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Proxy-Secret"
+      }
+    },
+    "schemas": {
+      "NormalizedPermit": {
+        "type": "object",
+        "required": [
+          "id",
+          "metro",
+          "city",
+          "state",
+          "permit_number",
+          "category",
+          "source_portal",
+          "source_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "metro": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permit_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "applied_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "solar",
+              "roofing",
+              "hvac",
+              "electrical",
+              "plumbing",
+              "commercial",
+              "remodel",
+              "new_construction",
+              "demolition",
+              "adu",
+              "other"
+            ]
+          },
+          "raw_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valuation_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "contractor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contractor_license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_or_applicant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source_portal": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/permits": {
+      "get": {
+        "operationId": "searchPermits",
+        "summary": "Search live normalized US building permits",
+        "parameters": [
+          {
+            "name": "metro",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated metro IDs (e.g. austin,chicago,boston)"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated 2-letter US state codes (e.g. TX,CA)"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated trade categories (solar,roofing,hvac,commercial,...)"
+          },
+          {
+            "name": "min_valuation_usd",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Minimum project valuation in USD"
+          },
+          {
+            "name": "since_date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Minimum issued date (YYYY-MM-DD)"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case-insensitive text filter"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized permit records and query metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "permits": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NormalizedPermit"
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key"
+          },
+          "402": {
+            "description": "Quota reached — includes Stripe checkout URLs"
+          }
+        }
+      }
+    },
+    "/v1/metros": {
+      "get": {
+        "operationId": "listMetros",
+        "summary": "List all 23 live-verified US metros",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of supported metros"
+          }
+        }
+      }
+    },
+    "/v1/stats": {
+      "get": {
+        "operationId": "getMetroStats",
+        "summary": "Get live permit stats and category breakdown for one metro",
+        "parameters": [
+          {
+            "name": "metro",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sample_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metro summary statistics"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "summary": "Model Context Protocol (MCP) JSON-RPC 2.0 endpoint",
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Service health and supported metro count",
+        "responses": {
+          "200": {
+            "description": "Health status"
+          }
+        }
+      }
+    }
+  }
+}

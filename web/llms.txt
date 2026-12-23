@@ -1,0 +1,19 @@
+# PermitPulse
+> Normalized US municipal building permits & active-project lead API, MCP server, and Apify Pay-Per-Event Actor across 23 live US metros.
+
+## Endpoints
+- GET /v1/permits?metro=austin,chicago&category=solar,roofing&min_valuation_usd=50000&since_date=2026-12-01&limit=25
+- GET /v1/metros
+- GET /v1/stats?metro=boston
+- POST /mcp (JSON-RPC 2.0: search_permits, list_metros, get_metro_stats)
+- GET /openapi.json
+- GET /health
+
+## Authentication & Pricing
+- Free tier: 50 calls/day per IP, no key required.
+- Apify Store Pay-Per-Event: $0.01 run start + $0.03 per normalized permit record (auto-MCP via mcp.apify.com).
+- RapidAPI: Supported via X-RapidAPI-Proxy-Secret.
+- Direct API: Starter $79/mo (10,000 calls/mo + daily webhook), Growth $199/mo (50,000 calls/mo + real-time filters).
+
+## Supported Metros (23)
+nyc, los-angeles, chicago, philadelphia, dallas, san-antonio, austin, seattle, san-francisco, boston, san-diego-county, mesa, new-orleans, pittsburgh, cincinnati, buffalo, montgomery-county-md, baton-rouge, cambridge, marin-county, norfolk, collin-county-tx, corona

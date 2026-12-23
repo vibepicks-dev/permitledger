@@ -1,0 +1,12 @@
+{
+  "actor-start": {
+    "eventTitle": "Actor Start",
+    "eventDescription": "Flat startup fee per run of the PermitPulse Actor.",
+    "eventPriceUsd": 0.01
+  },
+  "permit-record": {
+    "eventTitle": "Normalized Permit Record",
+    "eventDescription": "One deduplicated, trade-classified US building permit record pushed to the dataset.",
+    "eventPriceUsd": 0.03
+  }
+}

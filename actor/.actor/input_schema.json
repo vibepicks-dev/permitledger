@@ -1,0 +1,56 @@
+{
+  "title": "PermitPulse US Building Permits Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "metros": {
+      "title": "Metros",
+      "type": "array",
+      "description": "One or more supported metro IDs (e.g. austin, chicago, nyc, los-angeles, seattle, boston, philadelphia). Leave empty to query all 23 live metros.",
+      "editor": "stringList",
+      "prefill": [
+        "austin",
+        "chicago",
+        "boston"
+      ]
+    },
+    "states": {
+      "title": "States (2-letter codes)",
+      "type": "array",
+      "description": "Optional 2-letter US state filters (e.g. TX, CA, IL, NY, WA, PA, MA).",
+      "editor": "stringList"
+    },
+    "categories": {
+      "title": "Trade / Project Categories",
+      "type": "array",
+      "description": "Filter by normalized category: solar, roofing, hvac, electrical, plumbing, commercial, remodel, new_construction, demolition, adu, other.",
+      "editor": "stringList"
+    },
+    "min_valuation_usd": {
+      "title": "Minimum Valuation (USD)",
+      "type": "integer",
+      "description": "Only return permits with declared project valuation >= this amount (e.g. 50000).",
+      "minimum": 0
+    },
+    "since_date": {
+      "title": "Issued Since Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Only return permits issued on or after this ISO date (e.g. 2026-12-01).",
+      "editor": "textfield"
+    },
+    "keyword": {
+      "title": "Keyword Filter",
+      "type": "string",
+      "description": "Optional case-insensitive keyword filter across description, raw type, address, and contractor.",
+      "editor": "textfield"
+    },
+    "limit": {
+      "title": "Max Permit Records",
+      "type": "integer",
+      "description": "Maximum number of normalized permit records to return (1–500).",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 500
+    }
+  }
+}
