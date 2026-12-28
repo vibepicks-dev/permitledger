@@ -163,6 +163,25 @@ describe("v1.1: MCP probe classification, quota metering, checkout fallbacks", (
     expect(first.remaining).toBe(49);
   });
 
+  it("explains RapidAPI subscriptions and the Apify pay-per-record option in the free-limit 402", () => {
+    for (let i = 0; i < 50; i++) {
+      expect(authorizeRequest({}, "7.7.7.7").allowed).toBe(true);
+    }
+    const blocked = authorizeRequest({}, "7.7.7.7");
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.statusCode).toBe(402);
+    expect(blocked.tier).toBe("free");
+    expect(blocked.error).toBe(
+      "Free daily limit (50 calls/day) reached. To keep going, subscribe to PermitLedger Starter ($79/mo) or Growth ($199/mo) on RapidAPI, or pay per record on Apify with no monthly subscription ($0.03 per permit record + $0.01 per run). Links: see checkoutUrls."
+    );
+    for (const phrase of ["Starter ($79/mo)", "Growth ($199/mo)", "RapidAPI", "Apify", "$0.03 per permit record", "$0.01 per run", "no monthly subscription", "checkoutUrls"]) {
+      expect(blocked.error).toContain(phrase);
+    }
+    expect(blocked.error).not.toMatch(/jed|j cox/i);
+    expect(blocked.checkoutUrls?.rapidapi).toContain("rapidapi.com/permitledger/");
+    expect(blocked.checkoutUrls?.apify).toContain("apify.com/permitledger/");
+  });
+
   it("falls back to RapidAPI/Apify URLs when Stripe payment links are unset", async () => {
     const { getCheckoutUrls } = await import("../src/billing.js");
     delete process.env.STRIPE_STARTER_PAYMENT_LINK;

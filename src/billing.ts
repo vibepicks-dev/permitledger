@@ -122,7 +122,7 @@ export function authorizeRequest(
       statusCode: 402,
       tier: "free",
       remaining: 0,
-      error: `Free daily limit (${FREE_DAILY_LIMIT} calls/day) reached. Subscribe to PermitLedger Starter ($79/mo) or Growth ($199/mo).`,
+      error: `Free daily limit (${FREE_DAILY_LIMIT} calls/day) reached. To keep going, subscribe to PermitLedger Starter ($79/mo) or Growth ($199/mo) on RapidAPI, or pay per record on Apify with no monthly subscription ($0.03 per permit record + $0.01 per run). Links: see checkoutUrls.`,
       checkoutUrls: getCheckoutUrls(),
     };
   }
