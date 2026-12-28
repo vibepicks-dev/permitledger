@@ -7,7 +7,7 @@
     "start": "tsx src/main.ts"
   },
   "dependencies": {
-    "apify": "^3.4.0",
-    "tsx": "^4.19.0"
+    "apify": "3.8.0",
+    "tsx": "4.23.16"
   }
 }
